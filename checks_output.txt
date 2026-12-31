@@ -1,0 +1,104 @@
+Python 3.13.18, NumPy 2.5.3
+
+===== pcea_reference.py (7s, exit 0) =====
+Illustrative PCEA result:
+  A: quantity=6, price=6 WINNER
+  B: quantity=4, price=4
+  C: quantity=3, price=3
+  LP proceeds=36; refunds=80
+  LP shares remaining=4; total shares=100
+Cournot profile is an equilibrium (v1=12): [(4, True), (6, True), (8, True), (9, False), (10, False)]
+Stake threshold check (omega*N, equilibrium?): [(4.0, False), (4.5, True), (5.0, True)]
+Exhaustive search (v2, #equilibria, winners, min price, max price): [(4, 130, [0], 8.0, 12.0), (6, 130, [0], 8.0, 12.0), (8, 106, [0], 8.0, 12.0), (9, 75, [0], 8.0, 12.0), (10, 38, [0], 8.0, 12.0)]
+Stealing thresholds rbar_n, n=2..10: [0.6667, 0.625, 0.6667, 0.7083, 0.7429, 0.7708, 0.7937, 0.8125, 0.8283]
+PCEA tests passed: 9 deterministic test groups; 1,000 randomized trials each for solvency, monotonicity and attacks; equilibrium checks with exhaustive search.
+
+===== verify_all.py (40s, exit 0) =====
+1. Lemma 1, 20,000 random multi-block profiles (integer values):
+   prorata: worst payoff change from truncating = 0.0000
+   priority: worst payoff change from truncating = 0.0000
+2. Lemma 1 fails under priority (value 5.5): bid at 7 earns 1.00; truncated to 5 earns 0.60
+3. Theorem 1(ii), deviation step, random value-bounded profiles with an inferior winner:
+   prorata: 11222 profiles, failures 0
+   priority: 11222 profiles, failures 0
+4. Example (d), no quantity cap, v=(6.5, 5.2): competitive payoff 1.50; inflating to 8 units earns 1.60
+5. Theorem 1(i), equilibria checked against every deviation with up to two blocks per alternative (cap enforced):
+   competitive, v=[6.5, 5.2], ties to inferior: NE=True, price=6.0
+   competitive, v=[6.5, 5.2], ties to best: NE=True, price=6.0
+   competitive, n=3, v=[6.7, 3.0], ties to inferior: NE=True, price=6.0
+   competitive, n=3, v=[6.7, 3.0], ties to best: NE=True, price=6.0
+   Cournot-level split bids, v=[6.0, 3.0], ties to inferior: NE=True, price=4.0
+   Cournot-level split bids, v=[6.0, 3.0], ties to best: NE=True, price=4.0
+6. Theorem 1(ii) and examples (a) and (b), exhaustive single-block searches (value-bounded bids, pro rata, ties favor inferior; L=6 with v=(9, 7) violates R1 on purpose):
+   L=7 v=[6.0, 3.0] gap=3.0 VB strategies/bidder=1450: pure NE by winner (count, min price, max price): {1: (4205, np.float64(5.0), np.float64(6.0))}
+   L=7 v=[6.0, 4.5] gap=1.5 VB strategies/bidder=1800: pure NE by winner (count, min price, max price): {1: (6480, np.float64(5.0), np.float64(6.0))}
+   L=7 v=[6.0, 5.0] gap=1.0 VB strategies/bidder=2150: pure NE by winner (count, min price, max price): {1: (33889, np.float64(5.0), np.float64(6.0)), 2: (20601, np.float64(5.0), np.float64(5.0))}
+   L=9 v=[8.0, 5.0] gap=3.0 VB strategies/bidder=4510: pure NE by winner (count, min price, max price): {1: (15125, np.float64(7.0), np.float64(8.0))}
+   L=6 v=[9.0, 7.0] gap=2.0 VB strategies/bidder=2989: pure NE by winner (count, min price, max price): {1: (34384, np.float64(6.0), np.float64(6.0)), 2: (14884, np.float64(6.0), np.float64(6.0))}
+
+===== price_check.py (8s, exit 0) =====
+(a) random VB profiles with margin above the bound: 30749; profiles with no profitable deviation: 0
+(b) n=2 v=6.0 L=7: symmetric-sorted pure NE prices [5, 6]; bound on margin at lowest price: 3.50; sup bound n/(n-1-v/L) = 14.00
+(b) n=2 v=6.0 L=14: symmetric-sorted pure NE prices [5, 6]; bound on margin at lowest price: 2.30; sup bound n/(n-1-v/L) = 3.50
+(b) n=2 v=6.0 L=28: symmetric-sorted pure NE prices [5, 6]; bound on margin at lowest price: 1.96; sup bound n/(n-1-v/L) = 2.55
+(b) n=3 v=6.0 L=14: symmetric-sorted pure NE prices [5, 6]; bound on margin at lowest price: 1.61; sup bound n/(n-1-v/L) = 1.91
+
+===== capture_check.py (0s, exit 0) =====
+Example (c): L=7: split profile price 4.0, payoff 4.00; deviation 'L at 5' -> price 5.0, payoff 3.89
+Example (c): L=28: split profile price 4.0, payoff 4.00; deviation 'L at 5' -> price 5.0, payoff 4.67
+Proposition 3: v=[6.0, 4.0] ties favor j: P*=6.0; min loss to impose j = 12.00 via [(6, 6.0)] at price 6.0; bounds [12.00, 21.00]
+Proposition 3: v=[6.0, 4.0] ties favor best: P*=6.0; min loss to impose j = 21.00 via [(7, 7.0)] at price 7.0; bounds [12.00, 21.00]
+Proposition 3: v=[8.0, 5.5] ties favor j: P*=8.0; min loss to impose j = 20.00 via [(8, 8.0)] at price 8.0; bounds [20.00, 31.50]
+Proposition 3: v=[8.0, 5.5] ties favor best: P*=8.0; min loss to impose j = 31.50 via [(9, 9.0)] at price 9.0; bounds [20.00, 31.50]
+
+===== priority_check.py (2s, exit 0) =====
+priority (True, 4.0, None)
+prorata (False, 4.0, [(9, 5.0)])
+
+===== curve_check.py (3s, exit 0) =====
+Theorem 2: 160000 random trades at the equilibrium supplies and 80000 trades with losers between s_j* and s_k*, none profitable; 3605 other states, a profitable trade in each; 2106 underpriced losers, each profitable to overtake with
+Theorem 4 and Corollary 2, limit of small orders: cost of capture confirmed in 20000 draws, with and without a derivative position
+Lemma 4, Proposition 4(iii) and Theorem 5: confirmed in 5000 draws
+Theorem 5 at q = 1/2, and payment and rent falling in the slope: confirmed
+Corollary 3: confirmed in 1000 draws, including r = d
+Proposition 5: both neutral updates and the bounds on the profit confirmed in 3000 draws
+Section 9, Table 2 (Y in $m, shares, price, reserve in $m):
+  Diana: 1152.0, 1200000, 1490.0, 636.0
+  Allen: 887.3, 1100000, 1260.0, 498.7
+  Cody: 771.8, 1050000, 1152.5, 438.4
+  Status quo: 666.7, 1000000, 1050.0, 383.3
+  Bernard: 522.4, 921954, 900.0, 307.3
+  loss 264.7; voting cost 52.9; market cost for vigilance 0, 0.5, 1: 54.50, 153.75, 253.00
+  paid 252.7, value 298.0, rent 45.3, incumbents gain 440.0
+  auction: values 1535.33 and 1270.67; K = 1.55, bound 3.09; price 1534, shares sold 76700; capture needs 52.9 + 20.2 to 20.4
+
+===== curve_trading_check.py (3s, exit 0) =====
+Lemma 3: best feasible supply max(s_j*, s - h) confirmed in 5000 draws; the constraint binds in 1372
+Theorem 2(iii): 2288 states that satisfy the condition, none of 137280 trades profitable; 3712 states that violate it, an outsider gains in each
+Theorem 4 and Corollary 2: cost confirmed order by order in 4000 draws in which selling pays and in 26 in which it does not
+Theorem 4: bounds C_i(0) and C_i(lambda) hold for 4000 random sequences of orders
+Section 7.2: cost of blocking with orders of finite size and its lower bound confirmed in 5000 draws
+Section 9: lower limit of the stable range for Allen 1005719 shares; gain of an outsider at 1,000,000 shares 1.22; raising Allen to 1,200,000 costs 137.3
+  orders of 100: slippage 0.12, cost with full vigilance 252.9
+  orders of 1000: slippage 1.20, cost with full vigilance 251.9
+  orders of 10000: slippage 11.97, cost with full vigilance 242.2
+  largest order for which selling pays: 194281 shares
+
+===== sequential_check.py (5s, exit 0) =====
+Theorem 3: 400 random games solved by backward induction (traders: games = {1: 137, 2: 138, 3: 125}); the best alternative is adopted at its equilibrium price, the first trader earns the rent, others their share value, in every game
+Theorem 3, order of ties: 300 random games with k != 0 and a random priority order, same outcome in every game; with k = 0 and the status quo last, one outsider: alternative 1 is adopted
+
+===== primary_check.py (6s, exit 0) =====
+Theorem 6(i)-(ii), Appendix B: 5000 random curves and projects, unique stable supply, closed forms and monotonicity hold
+Quadratic curve: closed-form root matches in 5000 cases
+Theorem 6(iii): price ranking coincides with the other four rankings in 5000 draws of four alternatives
+Appendix C: 300 random trading rounds, solvent in every selection state
+Lemma 3 and Remark 1: 5000 draws, equilibrium supply is the best target when r=0; marginal condition holds when r>0
+Appendix B: both updates verified in 5000 draws
+Theorem 4: loss formula verified in up to 5000 draws
+  others sell 0: loss 4.000
+  others sell 2: loss 10.000
+  others sell 4: loss 16.000
+Equilibrium supplies for f(s) = s + 2: [(8, 4.0), (18, 6.0), (32, 8.0)] [(0.2, 1.0), (0.333, 2.0), (0.5, 4.0)]
+Quadratic curve: 1050.0 383.33333333333337 1490.0 636.0 1260.0 498.6666666666667 9.549211119459054e-10 104.54545454545455 1.0802139037433156 1361.0695187165777 Y for Diana (r=0), $m: 1152.0
+
